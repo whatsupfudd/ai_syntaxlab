@@ -29,3 +29,11 @@ instance FromJSON CaseHistoryReq where parseJSON = withObject "CaseHistoryReq" $
 data AnalysisReq = AnalysisReq { profileAR :: Text, configurationAR :: Text, textAR :: Text } deriving (Show,Generic)
 instance FromJSON AnalysisReq where
   parseJSON = withObject "AnalysisReq" $ \o -> AnalysisReq <$> o .: "profile" <*> o .: "configuration" <*> o .: "text"
+
+data EarleyProbeReq = EarleyProbeReq { fixtureEPR :: Text, inputEPR :: Text, stepLimitEPR :: Int } deriving (Show,Generic)
+instance FromJSON EarleyProbeReq where
+  parseJSON = withObject "EarleyProbeReq" $ \o -> EarleyProbeReq <$> o .: "fixture" <*> o .: "input" <*> o .: "stepLimit"
+
+newtype EarleyHistoryReq = EarleyHistoryReq { scopeEHR :: Text } deriving (Show,Generic)
+instance FromJSON EarleyHistoryReq where
+  parseJSON = withObject "EarleyHistoryReq" $ \o -> EarleyHistoryReq <$> o .: "scope"

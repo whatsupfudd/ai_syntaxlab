@@ -6,7 +6,7 @@ import Hasql.Statement (Statement)
 import Hasql.TH (singletonStatement,maybeStatement)
 
 readyStmt :: Statement () Bool
-readyStmt = [singletonStatement| select (coalesce(max(version),0)=4)::bool from stxl.schema_release |]
+readyStmt = [singletonStatement| select (coalesce(max(version),0)=5)::bool from stxl.schema_release |]
 
 catalogueStmt :: Statement () Text
 catalogueStmt = [singletonStatement|

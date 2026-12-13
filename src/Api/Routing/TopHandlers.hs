@@ -19,6 +19,10 @@ import qualified SyntaxLab.Execution.Statements as X
 import qualified SyntaxLab.Workbench.Types as Wb
 import qualified SyntaxLab.Workbench.Engine as We
 import qualified SyntaxLab.Workbench.Statements as Ws
+import qualified SyntaxLab.Earley.Fixtures as Ef
+import qualified SyntaxLab.Earley.Engine as Ee
+import qualified SyntaxLab.Earley.Store as Es
+import qualified SyntaxLab.Earley.Statements as Est
 
 problem :: ServerError -> Text -> Handler a
 problem err msg = throwError err {errBody=encode (object ["ok" .= False,"code" .= msg]),errHeaders=[("Content-Type","application/json")]}
@@ -40,9 +44,9 @@ nonempty :: Int -> Text -> Bool
 nonempty n s = not (T.null (T.strip s)) && T.length s <= n
 
 serverApi :: Pool -> Server MainApi
-serverApi pool = health :<|> ready :<|> (catalogue :<|> dashboard :<|> createCorpus :<|> saveCase :<|> publish :<|> startRun :<|> readRun :<|> cancel  :<|> events :<|> caseHistory :<|> analyse :<|> monitorRun)
+serverApi pool = health :<|> ready :<|> (catalogue :<|> dashboard :<|> createCorpus :<|> saveCase :<|> publish :<|> startRun :<|> readRun :<|> cancel  :<|> events :<|> caseHistory :<|> analyse :<|> monitorRun :<|> earleyProbe :<|> earleyHistory)
  where
-  health = pure (object ["service" .= ("syntaxlab"::Text),"release" .= ("0.1.0.4"::Text)])
+  health = pure (object ["service" .= ("syntaxlab"::Text),"release" .= ("0.1.0.5"::Text)])
   ready = do
     ok <- db (runStatement pool C.readyStmt ())
     unless ok (problem err503 "schema_not_ready")
@@ -93,3 +97,13 @@ serverApi pool = health :<|> ready :<|> (catalogue :<|> dashboard :<|> createCor
   monitorRun req = do
     checked (req.runIdRRR>0) "invalid_run"
     db (runStatement pool X.monitorStmt req.runIdRRR) >>= found >>= projection
+  earleyProbe req = do
+    fixture <- maybe (problem err400 "unknown_earley_fixture") pure (Ef.findFixture req.fixtureEPR)
+    ws <- maybe (problem err400 "invalid_symbol_sequence") pure (Ef.inputWords req.inputEPR)
+    checked (req.stepLimitEPR >= 1 && req.stepLimitEPR <= 200000) "invalid_step_limit"
+    result <- liftIO (Ee.runProbe fixture ws req.stepLimitEPR)
+    uid <- db (Es.recordProbe pool fixture ws req.stepLimitEPR result)
+    pure (Ee.probeValue uid fixture ws req.stepLimitEPR result)
+  earleyHistory req = do
+    checked (req.scopeEHR=="recent") "invalid_history_scope"
+    db (runStatement pool Est.historyStmt ()) >>= projection

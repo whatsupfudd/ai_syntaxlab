@@ -18,4 +18,6 @@ type MainApi = "health" :> Get '[JSON] Value
     :<|> "events" :> Command EventsReq
     :<|> "case-history" :> Command CaseHistoryReq
     :<|> "analyse" :> Command AnalysisReq
-    :<|> "run-monitor" :> Command RunReadReq)
+    :<|> "run-monitor" :> Command RunReadReq
+    :<|> "earley-probe" :> Command EarleyProbeReq
+    :<|> "earley-history" :> Command EarleyHistoryReq)
