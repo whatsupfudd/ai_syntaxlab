@@ -1,7 +1,8 @@
-serverHost: "127.0.0.1"
-serverPort: 8117
-workers: 2
-pgDbConf:
+server:
+  host: "127.0.0.1"
+  port: 8117
+  nbrWorkers: 2
+dbPg:
   host: "127.0.0.1"
   port: 5432
   user: syntaxlab

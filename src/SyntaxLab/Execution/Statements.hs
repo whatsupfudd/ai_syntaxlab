@@ -24,5 +24,8 @@ runStmt = [maybeStatement|
  select jsonb_build_object('run',to_jsonb(p),'offset',$2::int4,
  'results',coalesce((select jsonb_agg(to_jsonb(x) order by x.uid) from (select j.uid,c.code,r.source_text as text,j.state,j.attempt_no,a.expected_count as expected,o.observed_count as observed,s.passed,o.outcome,o.elapsed_us,o.detail from stxl.assessment_job j join stxl.corpus_revision_member m on (m.corpus_revision_fk,m.case_fk)=(j.corpus_revision_fk,j.case_fk) join stxl.assessment_case c on c.uid=j.case_fk join stxl.case_revision r on r.uid=m.case_revision_fk join stxl.reference_annotation a on a.uid=m.annotation_fk left join stxl.stage_observation o on o.job_fk=j.uid left join stxl.case_assessment s on s.job_fk=j.uid where j.run_fk=p.uid order by j.uid limit 20 offset $2::int4) x),'[]'::jsonb))::text from stxl.run_projection p where p.uid=$1::int8 |]
 
+monitorStmt :: Statement Int64 (Maybe Text)
+monitorStmt = [maybeStatement| select jsonb_build_object('run',to_jsonb(p))::text from stxl.run_projection p where p.uid=$1::int8 |]
+
 eventsStmt :: Statement (Int64,Int64) Text
 eventsStmt = [singletonStatement| select coalesce(jsonb_agg(to_jsonb(e) order by e.uid),'[]'::jsonb)::text from (select * from stxl.run_event where run_fk=$1::int8 and uid>$2::int8 order by uid limit 100) e |]

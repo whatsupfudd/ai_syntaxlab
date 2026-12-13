@@ -25,3 +25,7 @@ instance FromJSON CancelReq where parseJSON = withObject "CancelReq" $ \o -> Can
 instance FromJSON EventsReq where parseJSON = withObject "EventsReq" $ \o -> EventsReq <$> o .: "runId" <*> o .:? "after" .!= 0
 data CaseHistoryReq = CaseHistoryReq { caseIdCHR :: Int64, offsetCHR :: Int32 } deriving (Show,Generic)
 instance FromJSON CaseHistoryReq where parseJSON = withObject "CaseHistoryReq" $ \o -> CaseHistoryReq <$> o .: "caseId" <*> o .:? "offset" .!= 0
+
+data AnalysisReq = AnalysisReq { profileAR :: Text, configurationAR :: Text, textAR :: Text } deriving (Show,Generic)
+instance FromJSON AnalysisReq where
+  parseJSON = withObject "AnalysisReq" $ \o -> AnalysisReq <$> o .: "profile" <*> o .: "configuration" <*> o .: "text"

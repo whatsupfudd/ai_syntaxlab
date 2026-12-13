@@ -7,9 +7,11 @@ import qualified Data.Text as T
 import SyntaxLab.Execution.Engine
 import Api.Types (CaseReq(..))
 import Data.Aeson (eitherDecode)
+import qualified WorkbenchSpec as Wb
 main :: IO ()
-main = defaultMain $ testGroup "SyntaxLab bootstrap"
- [ testCase "English fixture" $ whitespaceCount "John saw Mary" @?= 3
+main = defaultMain $ testGroup "SyntaxLab"
+ [ Wb.tests
+ , testCase "English fixture" $ whitespaceCount "John saw Mary" @?= 3
  , testCase "Arabic fixture" $ whitespaceCount "كتب الطالب التقرير" @?= 3
  , testCase "Chinese is not a word tokenizer" $ whitespaceCount "学生完成任务。" @?= 1
  , testCase "Empty input" $ whitespaceCount " \t\n" @?= 0

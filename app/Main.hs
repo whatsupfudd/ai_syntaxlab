@@ -9,15 +9,6 @@ import qualified Options.ConfFile as Opt
 import MainLogic (runWithOptions)
 
 
-{-
-main :: IO ()
-main = do
-  cliOpts <- Cli.parseCliOptions
-  fileOpts <- Cf.parseFileOptions cliOpts.configFile
-  runWithOptions fileOpts
--}
-
-
 main :: IO ()
 main = do
   eiOptions <- Opt.parseCliOptions

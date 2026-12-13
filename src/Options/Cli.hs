@@ -64,10 +64,10 @@ globConfFileDef =
     <$> strOption
           (  long "config"
           <> short 'c'
-          <> metavar "NARRAVID-CONF"
+          <> metavar "SYNTAXLAB-CONF"
           <> value ""
           <> showDefault
-          <> help "Global config file (default is ~/.narravid/config.yaml)."
+          <> help "Global config file (default is ~/.fudd/syntaxlab/config.yaml)."
           )
     <*> strOption
           (  long "debug"
@@ -84,7 +84,7 @@ commandDefs =
   let
     cmdArray =
       [ ("version", pure VersionCmd, "Show the version number.")
-      , ("server", pure ServerCmd, "Starts the Narravid REST and production-manager server.")
+      , ("server", pure ServerCmd, "Starts the SyntaxLab assessment server.")
       ]
   in
     foldl

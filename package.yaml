@@ -1,5 +1,5 @@
 name: syntaxlab
-version: 0.1.0.3
+version: 0.1.0.4
 license: BSD-3-Clause
 synopsis: FUDD SyntaxLab linguistic assessment service
 
@@ -8,22 +8,28 @@ extra-source-files:
 - Support/tests/*.sql
 - docs/*.md
 - examples/*.yaml
-- ci/*.hs
 
 dependencies:
 - base >= 4.18 && < 5
 - aeson
 - async
 - bytestring
+- containers
+- directory
+- filepath
 - text
 - time
 - uuid
+- vector
+# Configuration:
 - yaml
 - optparse-applicative
+# SQL:
 - hasql
 - hasql-th
 - hasql-pool
 - hasql-transaction
+# Web:
 - servant
 - servant-server
 - wai
@@ -33,11 +39,13 @@ dependencies:
 - http-client-tls
 - mtl
 - deepseq
-- directory
-- filepath
 - process
-- vector
 - gitrev
+# NLP:
+- name: syntax
+  mixin:
+    - hiding (Options.Cli, Options.ConfFile, Options.Runtime, MainLogic)
+
 
 default-extensions: [OverloadedStrings, DuplicateRecordFields, OverloadedRecordDot]
 

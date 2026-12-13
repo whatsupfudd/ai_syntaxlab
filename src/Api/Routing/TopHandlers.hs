@@ -16,6 +16,9 @@ import Servant
 import DB.Opers
 import qualified SyntaxLab.Corpus.Statements as C
 import qualified SyntaxLab.Execution.Statements as X
+import qualified SyntaxLab.Workbench.Types as Wb
+import qualified SyntaxLab.Workbench.Engine as We
+import qualified SyntaxLab.Workbench.Statements as Ws
 
 problem :: ServerError -> Text -> Handler a
 problem err msg = throwError err {errBody=encode (object ["ok" .= False,"code" .= msg]),errHeaders=[("Content-Type","application/json")]}
@@ -37,9 +40,9 @@ nonempty :: Int -> Text -> Bool
 nonempty n s = not (T.null (T.strip s)) && T.length s <= n
 
 serverApi :: Pool -> Server MainApi
-serverApi pool = health :<|> ready :<|> (catalogue :<|> dashboard :<|> createCorpus :<|> saveCase :<|> publish :<|> startRun :<|> readRun :<|> cancel  :<|> events :<|> caseHistory)
+serverApi pool = health :<|> ready :<|> (catalogue :<|> dashboard :<|> createCorpus :<|> saveCase :<|> publish :<|> startRun :<|> readRun :<|> cancel  :<|> events :<|> caseHistory :<|> analyse :<|> monitorRun)
  where
-  health = pure (object ["service" .= ("syntaxlab"::Text),"release" .= ("0.1.0.3"::Text)])
+  health = pure (object ["service" .= ("syntaxlab"::Text),"release" .= ("0.1.0.4"::Text)])
   ready = do
     ok <- db (runStatement pool C.readyStmt ())
     unless ok (problem err503 "schema_not_ready")
@@ -78,3 +81,15 @@ serverApi pool = health :<|> ready :<|> (catalogue :<|> dashboard :<|> createCor
   caseHistory req = do
     checked (req.caseIdCHR>0 && req.offsetCHR>=0) "invalid_page"
     db (runStatement pool C.caseHistoryStmt (req.caseIdCHR,req.offsetCHR)) >>= found >>= projection
+  analyse req = do
+    checked (req.profileAR `elem` ["en","ar-MSA","hi","zh-Hans"]) "unknown_language_profile"
+    checked (length (T.unpack req.textAR) <= Wb.maxInputChars && not (T.null (T.strip req.textAR))) "invalid_analysis_input"
+    cfg <- maybe (problem err400 "unknown_analysis_configuration") pure (Wb.parseCfgCode req.configurationAR)
+    -- Verify the registered configuration; do not run a mismatched engine profile.
+    ok <- db (runStatement pool Ws.configurationStmt (Wb.codeAC cfg,Wb.engineRelease,cfg==Wb.PreservePunctuationAC,
+      fromIntegral Wb.maxInputChars,fromIntegral Wb.maxSentenceTokens,fromIntegral Wb.maxSteps,fromIntegral Wb.stageBudgetUs))
+    unless ok (problem err503 "workbench_configuration_mismatch")
+    liftIO (We.analyseText req.profileAR cfg req.textAR)
+  monitorRun req = do
+    checked (req.runIdRRR>0) "invalid_run"
+    db (runStatement pool X.monitorStmt req.runIdRRR) >>= found >>= projection
