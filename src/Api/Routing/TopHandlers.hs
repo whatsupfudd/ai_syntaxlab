@@ -23,6 +23,9 @@ import qualified SyntaxLab.Earley.Fixtures as Ef
 import qualified SyntaxLab.Earley.Engine as Ee
 import qualified SyntaxLab.Earley.Store as Es
 import qualified SyntaxLab.Earley.Statements as Est
+import qualified SyntaxLab.Forest.Engine as Fe
+import qualified SyntaxLab.Forest.Store as Fs
+import qualified SyntaxLab.Forest.Statements as Fst
 
 problem :: ServerError -> Text -> Handler a
 problem err msg = throwError err {errBody=encode (object ["ok" .= False,"code" .= msg]),errHeaders=[("Content-Type","application/json")]}
@@ -44,9 +47,9 @@ nonempty :: Int -> Text -> Bool
 nonempty n s = not (T.null (T.strip s)) && T.length s <= n
 
 serverApi :: Pool -> Server MainApi
-serverApi pool = health :<|> ready :<|> (catalogue :<|> dashboard :<|> createCorpus :<|> saveCase :<|> publish :<|> startRun :<|> readRun :<|> cancel  :<|> events :<|> caseHistory :<|> analyse :<|> monitorRun :<|> earleyProbe :<|> earleyHistory)
+serverApi pool = health :<|> ready :<|> (catalogue :<|> dashboard :<|> createCorpus :<|> saveCase :<|> publish :<|> startRun :<|> readRun :<|> cancel  :<|> events :<|> caseHistory :<|> analyse :<|> monitorRun :<|> earleyProbe :<|> earleyHistory :<|> forestCapture :<|> forestRead :<|> forestHistory)
  where
-  health = pure (object ["service" .= ("syntaxlab"::Text),"release" .= ("0.1.0.5"::Text)])
+  health = pure (object ["service" .= ("syntaxlab"::Text),"release" .= ("0.1.0.6"::Text)])
   ready = do
     ok <- db (runStatement pool C.readyStmt ())
     unless ok (problem err503 "schema_not_ready")
@@ -107,3 +110,15 @@ serverApi pool = health :<|> ready :<|> (catalogue :<|> dashboard :<|> createCor
   earleyHistory req = do
     checked (req.scopeEHR=="recent") "invalid_history_scope"
     db (runStatement pool Est.historyStmt ()) >>= projection
+  forestCapture req = do
+    let r = Fe.Request req.modeFCR req.inputFCR req.countLimitFCR
+    checked (Fe.validRequest r) "invalid_forest_request"
+    c <- liftIO (Fe.runCapture r)
+    uid <- db (Fs.recordCapture pool r c)
+    db (runStatement pool Fst.readStmt (uid,0,-1,0,-1)) >>= found >>= projection
+  forestRead req = do
+    checked (req.snapshotIdFRR>0 && req.offsetFRR>=0 && req.offsetFRR<=512 && req.nodeIdFRR>=(-1) && req.altOffsetFRR>=0 && req.altOffsetFRR<=4096 && req.sampleFRR>=(-1) && req.sampleFRR<=15) "invalid_forest_selection"
+    db (runStatement pool Fst.readStmt (req.snapshotIdFRR,req.offsetFRR,req.nodeIdFRR,req.altOffsetFRR,req.sampleFRR)) >>= found >>= projection
+  forestHistory req = do
+    checked (req.scopeFHR=="recent") "invalid_history_scope"
+    db (runStatement pool Fst.historyStmt ()) >>= projection

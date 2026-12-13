@@ -37,3 +37,15 @@ instance FromJSON EarleyProbeReq where
 newtype EarleyHistoryReq = EarleyHistoryReq { scopeEHR :: Text } deriving (Show,Generic)
 instance FromJSON EarleyHistoryReq where
   parseJSON = withObject "EarleyHistoryReq" $ \o -> EarleyHistoryReq <$> o .: "scope"
+
+data ForestCaptureReq = ForestCaptureReq { modeFCR :: Text, inputFCR :: Text, countLimitFCR :: Int } deriving (Show,Generic)
+instance FromJSON ForestCaptureReq where
+  parseJSON = withObject "ForestCaptureReq" $ \o -> ForestCaptureReq <$> o .: "mode" <*> o .: "input" <*> o .: "countLimit"
+
+data ForestReadReq = ForestReadReq { snapshotIdFRR :: Int64, offsetFRR :: Int32, nodeIdFRR :: Int32, altOffsetFRR :: Int32, sampleFRR :: Int32 } deriving (Show,Generic)
+instance FromJSON ForestReadReq where
+  parseJSON = withObject "ForestReadReq" $ \o -> ForestReadReq <$> o .: "snapshotId" <*> o .:? "offset" .!= 0 <*> o .:? "nodeId" .!= (-1) <*> o .:? "altOffset" .!= 0 <*> o .:? "sample" .!= (-1)
+
+newtype ForestHistoryReq = ForestHistoryReq { scopeFHR :: Text } deriving (Show,Generic)
+instance FromJSON ForestHistoryReq where
+  parseJSON = withObject "ForestHistoryReq" $ \o -> ForestHistoryReq <$> o .: "scope"

@@ -9,11 +9,14 @@ import Api.Types (CaseReq(..))
 import Data.Aeson (eitherDecode)
 import qualified WorkbenchSpec as Wb
 import qualified EarleySpec as Er
+import qualified ForestSpec as Fo
 main :: IO ()
 main = defaultMain $ testGroup "SyntaxLab"
  [ Wb.tests
  , Er.tests
  , Er.extendedTests
+ , Fo.tests
+ , Fo.extendedTests
  , testCase "English fixture" $ whitespaceCount "John saw Mary" @?= 3
  , testCase "Arabic fixture" $ whitespaceCount "كتب الطالب التقرير" @?= 3
  , testCase "Chinese is not a word tokenizer" $ whitespaceCount "学生完成任务。" @?= 1

@@ -5,7 +5,7 @@ cabal-version: 2.2
 -- see: https://github.com/sol/hpack
 
 name:           syntaxlab
-version:        0.1.0.5
+version:        0.1.0.6
 synopsis:       FUDD SyntaxLab linguistic assessment service
 license:        BSD-3-Clause
 license-file:   LICENSE
@@ -16,9 +16,11 @@ extra-source-files:
     Support/003_syntaxlab_execution.sql
     Support/004_syntaxlab_workbench.sql
     Support/005_earley_qualification.sql
+    Support/006_forest_qualification.sql
     Support/tests/03_lifecycle.sql
     Support/tests/04_workbench.sql
     Support/tests/05_earley.sql
+    Support/tests/06_forest.sql
     docs/SYN-API-001.md
     docs/SYN-ARC-001.md
     docs/SYN-BASE-001.md
@@ -28,6 +30,7 @@ extra-source-files:
     docs/SYN-QA-001.md
     docs/SYN-QA-04.md
     docs/SYN-QA-05.md
+    docs/SYN-QA-06.md
     examples/syntaxlab.yaml
 
 library
@@ -56,6 +59,10 @@ library
       SyntaxLab.Execution.Engine
       SyntaxLab.Execution.Runtime
       SyntaxLab.Execution.Statements
+      SyntaxLab.Forest.Engine
+      SyntaxLab.Forest.Inspect
+      SyntaxLab.Forest.Statements
+      SyntaxLab.Forest.Store
       SyntaxLab.Integration.ServiceClient
       SyntaxLab.Workbench.Engine
       SyntaxLab.Workbench.Statements
@@ -158,6 +165,7 @@ test-suite syntaxlab-test
   main-is: Spec.hs
   other-modules:
       EarleySpec
+      ForestSpec
       WorkbenchSpec
       Paths_syntaxlab
   autogen-modules:

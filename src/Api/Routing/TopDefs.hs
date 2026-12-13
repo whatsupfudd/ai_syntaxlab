@@ -20,4 +20,7 @@ type MainApi = "health" :> Get '[JSON] Value
     :<|> "analyse" :> Command AnalysisReq
     :<|> "run-monitor" :> Command RunReadReq
     :<|> "earley-probe" :> Command EarleyProbeReq
-    :<|> "earley-history" :> Command EarleyHistoryReq)
+    :<|> "earley-history" :> Command EarleyHistoryReq
+    :<|> "forest-capture" :> Command ForestCaptureReq
+    :<|> "forest-read" :> Command ForestReadReq
+    :<|> "forest-history" :> Command ForestHistoryReq)

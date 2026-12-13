@@ -25,4 +25,4 @@ serverCmd opts = runContT (startPg opts.pgDbConf) $ \pool -> do
       app <- launchServant pool
       putStrLn ("@[SyntaxLab.server] listening on " <> unpack opts.server.hostSC <> ":" <> show opts.server.portSC)
       withAssessmentWorkers opts.server.nbrWorkersSC pool (Wrp.runSettings (setupWai opts.server.portSC (unpack opts.server.hostSC)) app)
-    _ -> die "SyntaxLab schema release 5 required"
+    _ -> die "SyntaxLab schema release 6 required"
