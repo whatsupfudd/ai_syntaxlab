@@ -1,3 +1,8 @@
 snapshot: lts-24.65
+
 packages: [ . ]
+
+extra-deps:
+  - ../LocalPkgs/syntax
+
 system-ghc: true

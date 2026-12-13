@@ -1,13 +1,21 @@
 module WorkbenchSpec (tests) where
 
 import Control.Exception (evaluate)
+
+import qualified Data.Map.Strict as Mp
+import qualified Data.Set as St
+import qualified Data.Text as T
+
 import Data.Aeson (Value, withObject, (.:), toJSON)
 import Data.Aeson.Types (parseEither, Parser)
-import qualified Data.Map.Strict as Mp
-import qualified Data.Text as T
+
 import Test.Tasty
 import Test.Tasty.HUnit
 import Test.Tasty.QuickCheck as QC
+
+import qualified Syntax.Grammar as Gr
+import qualified Syntax.Lexicon as Lx
+import qualified Syntax.Parse.Earley as Ea
 import qualified Syntax.Types as Sy
 import qualified Syntax.Tokenize as Tk
 import qualified Syntax.Normalize as No
@@ -96,6 +104,67 @@ tests = testGroup "SYN-QA-04"
         in case Sy.spanHull [s1,s2] of
              Just h -> Sy.spanContains h s1 && Sy.spanContains h s2
              Nothing -> False
+  , testCase "QI-013: Earley preserves constituent identities" $ do
+    let
+      txt0 = "John saw Mary"
+      parseCfg0 = Ea.defaultParseCfg { Ea.maxStepsPC = Just 20000 }
+    case Tk.tokenizeDocEither Tk.defaultTokenizeCfg txt0 of
+      Left errs0 ->
+        assertFailure (show errs0)
+
+      Right [tokens0] ->
+        case Ea.parseSentResult
+              parseCfg0
+              Gr.defaultGrammar
+              Lx.defaultLexicon
+              tokens0 of
+
+          Left err0 ->
+            assertFailure (show err0)
+
+          Right result0 -> do
+            let
+              forest0 = Ea.forestPR result0
+
+              expected0 =
+                St.fromList (map Sy.uidTK tokens0)
+
+              observed0 =
+                St.fromList
+                  [ Sy.uidTK token0
+                  | Sy.LeafPN { Sy.tokLPN = token0 }
+                      <- Fo.reachableNodes forest0
+                  ]
+
+            Fo.validateForest forest0 @?= Right ()
+
+            assertBool
+              "Forest must contain more than the synthetic root"
+              (Mp.size (Sy.nodesPF forest0) > 1)
+
+            assertEqual
+              "All source token identities must survive parsing"
+              expected0
+              observed0
+
+            case Mp.lookup
+                  (Sy.rootPF forest0)
+                  (Sy.nodesPF forest0) of
+
+              Just Sy.BranchPN { Sy.altsBPN = alts0 } -> do
+                assertBool
+                  "Root must contain alternatives"
+                  (not (null alts0))
+
+                assertBool
+                  "Root cannot reference itself"
+                  (all
+                    (notElem (Sy.rootPF forest0)
+                      . Sy.childrenPA)
+                    alts0)
+
+              _ -> assertFailure "Synthetic root is missing or not a branch"
+      Right _ -> assertFailure "Expected exactly one sentence"
     ]
   , testGroup "workbench pipeline"
     [ testCase "document-global IDs and sentence-local token spans" $ do
@@ -140,6 +209,7 @@ tests = testGroup "SYN-QA-04"
         -- Validator is an independent diagnostic; rejection is not hidden.
         assertBool "validation returns a typed outcome" (lookup "validation" codes `elem` [Just "succeeded",Just "rejected"])
     ]
+
   ]
  where
   isNonContiguous (Va.NonContiguousChildrenVE _ _) = True
