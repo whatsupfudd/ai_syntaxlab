@@ -1,0 +1,3 @@
+snapshot: lts-24.65
+packages: [ . ]
+system-ghc: true

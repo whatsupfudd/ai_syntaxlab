@@ -1,0 +1,184 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           syntaxlab
+version:        0.1.0.3
+synopsis:       FUDD SyntaxLab linguistic assessment service
+license:        BSD-3-Clause
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    Support/001_syntaxlab_core.sql
+    Support/002_syntaxlab_corpus.sql
+    Support/003_syntaxlab_execution.sql
+    Support/tests/03_lifecycle.sql
+    docs/SYN-API-001.md
+    docs/SYN-ARC-001.md
+    docs/SYN-BASE-001.md
+    docs/SYN-CAP-001.md
+    docs/SYN-DB-001.md
+    docs/SYN-ML-001.md
+    docs/SYN-QA-001.md
+    examples/syntaxlab.yaml
+    ci/install_03.hs
+    ci/integrate_03.hs
+    ci/qualify_03.hs
+    ci/verify_03.hs
+
+library
+  exposed-modules:
+      Api.Routing.TopDefs
+      Api.Routing.TopHandlers
+      Api.Serve
+      Api.Types
+      Api.Wai
+      Commands
+      Commands.Server
+      DB.Connect
+      DB.Opers
+      MainLogic
+      Options
+      Options.Cli
+      Options.ConfFile
+      Options.Runtime
+      SyntaxLab.Corpus.Statements
+      SyntaxLab.Execution.Engine
+      SyntaxLab.Execution.Runtime
+      SyntaxLab.Execution.Statements
+      SyntaxLab.Integration.ServiceClient
+  other-modules:
+      Paths_syntaxlab
+  autogen-modules:
+      Paths_syntaxlab
+  hs-source-dirs:
+      src
+  default-extensions:
+      OverloadedStrings
+      DuplicateRecordFields
+      OverloadedRecordDot
+  ghc-options: -Wcompat -Wincomplete-record-updates -Wincomplete-uni-patterns -Wpartial-fields
+  build-depends:
+      aeson
+    , async
+    , base >=4.18 && <5
+    , bytestring
+    , deepseq
+    , directory
+    , filepath
+    , gitrev
+    , hasql
+    , hasql-pool
+    , hasql-th
+    , hasql-transaction
+    , http-client
+    , http-client-tls
+    , http-types
+    , mtl
+    , optparse-applicative
+    , process
+    , servant
+    , servant-server
+    , text
+    , time
+    , uuid
+    , vector
+    , wai
+    , warp
+    , yaml
+  default-language: Haskell2010
+
+executable stxl
+  main-is: Main.hs
+  other-modules:
+      Paths_syntaxlab
+  autogen-modules:
+      Paths_syntaxlab
+  hs-source-dirs:
+      app
+  default-extensions:
+      OverloadedStrings
+      DuplicateRecordFields
+      OverloadedRecordDot
+  ghc-options: -Wcompat -Wincomplete-record-updates -Wincomplete-uni-patterns -Wpartial-fields -threaded -rtsopts
+  build-depends:
+      aeson
+    , async
+    , base >=4.18 && <5
+    , bytestring
+    , deepseq
+    , directory
+    , filepath
+    , gitrev
+    , hasql
+    , hasql-pool
+    , hasql-th
+    , hasql-transaction
+    , http-client
+    , http-client-tls
+    , http-types
+    , mtl
+    , optparse-applicative
+    , process
+    , servant
+    , servant-server
+    , syntaxlab
+    , text
+    , time
+    , uuid
+    , vector
+    , wai
+    , warp
+    , yaml
+  default-language: Haskell2010
+
+test-suite syntaxlab-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Paths_syntaxlab
+  autogen-modules:
+      Paths_syntaxlab
+  hs-source-dirs:
+      test
+  default-extensions:
+      OverloadedStrings
+      DuplicateRecordFields
+      OverloadedRecordDot
+  ghc-options: -Wcompat -Wincomplete-record-updates -Wincomplete-uni-patterns -Wpartial-fields
+  build-depends:
+      QuickCheck
+    , aeson
+    , async
+    , base >=4.18 && <5
+    , bytestring
+    , deepseq
+    , directory
+    , filepath
+    , gitrev
+    , hasql
+    , hasql-pool
+    , hasql-th
+    , hasql-transaction
+    , http-client
+    , http-client-tls
+    , http-types
+    , mtl
+    , optparse-applicative
+    , process
+    , servant
+    , servant-server
+    , syntaxlab
+    , tasty
+    , tasty-hunit
+    , tasty-quickcheck
+    , text
+    , time
+    , uuid
+    , vector
+    , wai
+    , warp
+    , yaml
+  default-language: Haskell2010

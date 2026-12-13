@@ -1,0 +1,10 @@
+serverHost: "127.0.0.1"
+serverPort: 8117
+workers: 2
+pgDbConf:
+  host: "127.0.0.1"
+  port: 5432
+  user: syntaxlab
+  passwd: ""
+  dbase: syntaxlab
+  poolSize: 5

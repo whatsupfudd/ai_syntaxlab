@@ -1,0 +1,63 @@
+name: syntaxlab
+version: 0.1.0.3
+license: BSD-3-Clause
+synopsis: FUDD SyntaxLab linguistic assessment service
+
+extra-source-files:
+- Support/*.sql
+- Support/tests/*.sql
+- docs/*.md
+- examples/*.yaml
+- ci/*.hs
+
+dependencies:
+- base >= 4.18 && < 5
+- aeson
+- async
+- bytestring
+- text
+- time
+- uuid
+- yaml
+- optparse-applicative
+- hasql
+- hasql-th
+- hasql-pool
+- hasql-transaction
+- servant
+- servant-server
+- wai
+- warp
+- http-types
+- http-client
+- http-client-tls
+- mtl
+- deepseq
+- directory
+- filepath
+- process
+- vector
+- gitrev
+
+default-extensions: [OverloadedStrings, DuplicateRecordFields, OverloadedRecordDot]
+
+ghc-options: [-Wcompat, -Wincomplete-record-updates, -Wincomplete-uni-patterns, -Wpartial-fields]
+
+library:
+  source-dirs: src
+
+executables:
+  stxl:
+    main: Main.hs
+    source-dirs: app
+    dependencies:
+      - syntaxlab
+    ghc-options:
+      -threaded
+      -rtsopts
+
+tests:
+  syntaxlab-test:
+    main: Spec.hs
+    source-dirs: test
+    dependencies: [syntaxlab, tasty, tasty-hunit, tasty-quickcheck, QuickCheck]
